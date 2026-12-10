@@ -11,6 +11,7 @@ const links = [
   { to: '/admin/home-order', label: 'Homepage Order' },
   { to: '/admin/announcements', label: 'Announcements' },
   { to: '/admin/recommendations', label: 'Recommendations' },
+  { to: '/admin/analytics', label: 'Analytics' },
   { to: '/admin/messages', label: 'Messages' },
   { to: '/admin/popup', label: 'Welcome Pop-up' },
   { to: '/admin/bot-status', label: 'Bot Status' },

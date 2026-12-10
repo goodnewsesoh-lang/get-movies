@@ -38,11 +38,21 @@ import Recommendations from './pages/admin/Recommendations.jsx';
 import AdminMessages from './pages/admin/Messages.jsx';
 import PopupSettings from './pages/admin/PopupSettings.jsx';
 import SecurityHealth from './pages/admin/SecurityHealth.jsx';
+import Analytics from './pages/admin/Analytics.jsx';
+import { trackPageView } from './lib/analytics.js';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+function PageTracker() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (!pathname.startsWith('/admin')) trackPageView(pathname);
   }, [pathname]);
   return null;
 }
@@ -53,6 +63,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-ink">
       <ScrollToTop />
+      <PageTracker />
       <Navbar />
       <main className="flex-1">
         <Routes>
@@ -76,6 +87,7 @@ export default function App() {
           <Route path="/movie-finder" element={<MovieFinder />} />
 
           <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
           <Route path="/admin/titles" element={<ProtectedRoute><ManageTitles /></ProtectedRoute>} />
           <Route path="/admin/titles/new" element={<ProtectedRoute><TitleForm /></ProtectedRoute>} />

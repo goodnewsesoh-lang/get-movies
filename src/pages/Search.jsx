@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import TitleCard from '../components/TitleCard.jsx';
 import { LoadingGrid, EmptyState, ErrorState } from '../components/States.jsx';
 import { fetchTitles } from '../lib/titles.js';
+import { trackSearch } from '../lib/analytics.js';
 
 export default function Search() {
   const [params] = useSearchParams();
@@ -17,7 +18,10 @@ export default function Search() {
     }
     setTitles(null);
     fetchTitles({ search: q, limit: 100 })
-      .then(setTitles)
+      .then((list) => {
+        setTitles(list);
+        trackSearch(q, list.length);
+      })
       .catch((e) => setError(e.message));
   }, [q]);
 

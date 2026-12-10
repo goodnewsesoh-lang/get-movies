@@ -39,6 +39,14 @@ export default function Privacy() {
             searches" list for other visitors, so please don't type personal details.
           </li>
           <li>
+            <strong>Visit statistics.</strong> We count visits to understand how many people use the site. For each page
+            you open we record the page, the website you came from, your device type (phone, tablet or computer), your
+            approximate country, and a random ID stored in your browser. We also record what you type into the search
+            box and how many results it found. We don't record your name or email, and the random ID can't identify you.
+            We also keep a scrambled (hashed) version of your IP address, only to stop spam. We don't count visits when
+            your browser sends a "Do Not Track" signal.
+          </li>
+          <li>
             <strong>Technical logs.</strong> Our hosting and database providers may record your IP address, browser type
             and the pages you request as part of normal operation and security.
           </li>
@@ -66,23 +74,25 @@ export default function Privacy() {
 
       <Section heading="Cookies and local storage">
         <p>
-          We don't use cookies to track visitors. To limit spam, your browser's local storage remembers when you last
-          sent a message or recommendation. The admin area, which is for the site owner only, saves a login session in
+          We don't use cookies to track visitors. Your browser's local storage keeps a random visitor ID for our visit
+          statistics, and remembers when you last sent a message or recommendation, to limit spam. The admin area, which is for the site owner only, saves a login session in
           the browser. The third-party services above may set their own cookies.
         </p>
       </Section>
 
       <Section heading="Ads and analytics">
         <p>
-          We do not currently show advertising or run analytics tools. If that changes, we will update this page first
-          and ask for your consent where the law requires it.
+          We do not currently show advertising. We run our own simple visit statistics, described above, and we do not
+          use third-party analytics tools. If that changes, we will update this page first and ask for your consent
+          where the law requires it.
         </p>
       </Section>
 
       <Section heading="How long we keep information">
         <p>
           Approved recommendations stay on the site until we remove them. Messages are kept only as long as we need them
-          to reply, and are then deleted. Movie Finder searches are deleted automatically after about 3 months. You can ask us to delete
+          to reply, and are then deleted. Movie Finder searches are deleted automatically after about 3 months, and visit
+          statistics after about 2 months. You can ask us to delete
           anything you sent us.
         </p>
       </Section>

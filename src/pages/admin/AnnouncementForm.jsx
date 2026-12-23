@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import AdminLayout from '../../components/AdminLayout.jsx';
 import {
   createAnnouncement,
@@ -7,6 +7,7 @@ import {
   fetchAnnouncementById,
 } from '../../lib/announcements.js';
 import { uploadImage } from '../../lib/titles.js';
+import NewsletterBlocks from '../../components/NewsletterBlocks.jsx';
 
 const emptyForm = {
   title: '',
@@ -14,9 +15,11 @@ const emptyForm = {
   excerpt: '',
   content: '',
   images: [],
+  kind: 'announcement',
+  blocks: [],
   published: true,
   featured: false,
-  show_on_homepage: false,
+  show_on_homepage: true,
 };
 
 function slugify(text) {
@@ -31,6 +34,8 @@ export default function AnnouncementForm() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const kindParam = searchParams.get('kind');
 
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
@@ -39,9 +44,13 @@ export default function AnnouncementForm() {
 
   useEffect(() => {
     if (isEdit) {
-      fetchAnnouncementById(id).then((p) => setForm({ ...emptyForm, ...p, images: p.images ?? [] }));
+      fetchAnnouncementById(id).then((p) =>
+        setForm({ ...emptyForm, ...p, images: p.images ?? [], blocks: p.blocks ?? [], kind: p.kind ?? 'announcement' })
+      );
+    } else if (kindParam === 'newsletter' || kindParam === 'announcement') {
+      setForm((f) => ({ ...f, kind: kindParam }));
     }
-  }, [id, isEdit]);
+  }, [id, isEdit, kindParam]);
 
   const handleTitleChange = (title) => {
     setForm((f) => ({ ...f, title, slug: isEdit ? f.slug : slugify(title) }));
@@ -70,10 +79,18 @@ export default function AnnouncementForm() {
     setSaving(true);
     setError(null);
     try {
-      if (isEdit) {
-        await updateAnnouncement(id, form);
+      let payload = form;
+      if (form.kind === 'newsletter') {
+        const blocks = form.blocks.filter((b) => b.image || b.caption.trim());
+        const cover = blocks.find((b) => b.image)?.image;
+        payload = { ...form, blocks, images: cover ? [cover] : [], content: '' };
       } else {
-        await createAnnouncement(form);
+        payload = { ...form, blocks: [] };
+      }
+      if (isEdit) {
+        await updateAnnouncement(id, payload);
+      } else {
+        await createAnnouncement(payload);
       }
       navigate('/admin/announcements');
     } catch (err) {
@@ -83,9 +100,38 @@ export default function AnnouncementForm() {
     }
   };
 
+  const isNewsletter = form.kind === 'newsletter';
+
+  if (!isEdit && kindParam !== 'announcement' && kindParam !== 'newsletter') {
+    return (
+      <AdminLayout>
+        <h1 className="font-display text-2xl text-bone mb-2">New post</h1>
+        <p className="text-sm text-mute mb-6">What do you want to make?</p>
+        <div className="grid sm:grid-cols-2 gap-4 max-w-2xl">
+          <Link
+            to="/admin/announcements/new?kind=announcement"
+            className="bg-panel border border-line hover:border-violet rounded-xl p-5"
+          >
+            <p className="text-bone font-medium mb-1">Announcement</p>
+            <p className="text-xs text-mute">A short notice with text and pictures, such as news about the site.</p>
+          </Link>
+          <Link
+            to="/admin/announcements/new?kind=newsletter"
+            className="bg-panel border border-line hover:border-violet rounded-xl p-5"
+          >
+            <p className="text-bone font-medium mb-1">Newsletter</p>
+            <p className="text-xs text-mute">A blog-style post with pictures and captions, such as "10 best movies to watch".</p>
+          </Link>
+        </div>
+      </AdminLayout>
+    );
+  }
+
   return (
     <AdminLayout>
-      <h1 className="font-display text-2xl text-bone mb-6">{isEdit ? 'Edit post' : 'New post'}</h1>
+      <h1 className="font-display text-2xl text-bone mb-6">
+        {isEdit ? `Edit ${isNewsletter ? 'newsletter' : 'announcement'}` : `New ${isNewsletter ? 'newsletter' : 'announcement'}`}
+      </h1>
 
       {error && <p className="text-sm text-red-400 mb-4">{error}</p>}
 
@@ -120,6 +166,14 @@ export default function AnnouncementForm() {
           />
         </div>
 
+        {isNewsletter ? (
+          <div>
+            <label className="block text-sm text-mute mb-2">Newsletter content</label>
+            <NewsletterBlocks blocks={form.blocks} onChange={(blocks) => setForm((f) => ({ ...f, blocks }))} />
+            <p className="text-xs text-mute mt-2">The first picture is used as the cover on the homepage and the Posts page.</p>
+          </div>
+        ) : (
+          <>
         <div>
           <label className="block text-sm text-mute mb-1">Full content</label>
           <textarea
@@ -149,6 +203,9 @@ export default function AnnouncementForm() {
           <input type="file" accept="image/*" onChange={handleImageUpload} className="text-xs text-mute" />
           {uploading && <p className="text-xs text-violet-bright mt-1">Uploading…</p>}
         </div>
+
+          </>
+        )}
 
         <div className="flex flex-wrap gap-6">
           <label className="flex items-center gap-2 text-sm text-bone">
@@ -181,7 +238,7 @@ export default function AnnouncementForm() {
           disabled={saving}
           className="bg-violet hover:bg-violet-bright transition-colors text-bone px-6 py-2.5 rounded-lg text-sm font-medium disabled:opacity-60"
         >
-          {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Publish post'}
+          {saving ? 'Saving…' : isEdit ? 'Save changes' : form.published ? 'Publish post' : 'Save draft'}
         </button>
       </form>
     </AdminLayout>

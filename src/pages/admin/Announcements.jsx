@@ -6,6 +6,7 @@ import { fetchAllAnnouncementsForAdmin, deleteAnnouncement, updateAnnouncement }
 export default function Announcements() {
   const [posts, setPosts] = useState(null);
   const [confirmId, setConfirmId] = useState(null);
+  const [filter, setFilter] = useState('all');
 
   const load = () => fetchAllAnnouncementsForAdmin().then(setPosts);
 
@@ -27,22 +28,41 @@ export default function Announcements() {
   return (
     <AdminLayout>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl text-bone">Announcements</h1>
+        <h1 className="font-display text-2xl text-bone">Posts</h1>
         <Link
           to="/admin/announcements/new"
           className="bg-violet hover:bg-violet-bright text-bone px-4 py-2 rounded-lg text-sm"
         >
-          New Post
+          New post
         </Link>
       </div>
 
+      <div className="flex gap-2 mb-4 flex-wrap">
+        {[['all', 'All'], ['announcement', 'Announcements'], ['newsletter', 'Newsletters']].map(([key, label]) => (
+          <button
+            key={key}
+            onClick={() => setFilter(key)}
+            className={`text-sm px-3 py-1.5 rounded-full border ${
+              filter === key ? 'border-violet text-violet-bright' : 'border-line text-mute'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {posts === null && <p className="text-mute">Loading…</p>}
-      {posts && posts.length === 0 && <p className="text-mute text-sm">No announcements yet.</p>}
+      {posts && posts.length === 0 && <p className="text-mute text-sm">No posts yet.</p>}
 
       <div className="space-y-2">
-        {posts?.map((p) => (
+        {posts?.filter((p) => filter === 'all' || (p.kind ?? 'announcement') === filter).map((p) => (
           <div key={p.id} className="flex flex-wrap items-center gap-3 bg-panel border border-line rounded-lg px-4 py-3">
-            <span className="text-bone text-sm font-medium flex-1 min-w-[120px]">{p.title}</span>
+            <span className="text-bone text-sm font-medium flex-1 min-w-[120px]">
+              {p.title}
+              <span className="ml-2 text-[10px] text-mute border border-line rounded-full px-2 py-0.5">
+                {p.kind === 'newsletter' ? 'Newsletter' : 'Announcement'}
+              </span>
+            </span>
 
             <button
               onClick={() => toggle(p, 'published')}

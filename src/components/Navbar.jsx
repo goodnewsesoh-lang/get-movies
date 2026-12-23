@@ -7,7 +7,7 @@ const items = [
   { to: '/movies', label: 'Movies', icon: 'movies' },
   { to: '/tv-shows', label: 'TV Shows', icon: 'tv' },
   { to: '/genres', label: 'Genres', icon: 'genres' },
-  { to: '/announcements', label: 'Announcements', icon: 'bell' },
+  { to: '/posts', label: 'Posts', icon: 'bell' },
   { to: '/recommend', label: 'Recommend a Movie', icon: 'heart' },
   { to: '/movie-finder', label: 'Movie Finder', icon: 'find' },
   { to: '/about', label: 'About', icon: 'info' },

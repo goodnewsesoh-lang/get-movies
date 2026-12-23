@@ -64,3 +64,16 @@ export async function deleteAnnouncement(id) {
   const { error } = await supabase.from('announcements').delete().eq('id', id);
   if (error) throw error;
 }
+
+// Where a post lives on the website
+export function postPath(post) {
+  return post.kind === 'newsletter' ? `/newsletters/${post.slug}` : `/announcements/${post.slug}`;
+}
+
+// Titles used by "link to a movie" in newsletter blocks (published only, for visitors)
+export async function fetchMoviesByIds(ids) {
+  if (!ids || ids.length === 0) return [];
+  const { data, error } = await supabase.from('movies').select('id, title').in('id', ids).eq('published', true);
+  if (error) throw error;
+  return data ?? [];
+}

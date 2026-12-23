@@ -12,7 +12,7 @@ import GenreDetail from './pages/GenreDetail.jsx';
 import Search from './pages/Search.jsx';
 import TitleDetails from './pages/TitleDetails.jsx';
 import CollectionDetail from './pages/CollectionDetail.jsx';
-import Announcements from './pages/Announcements.jsx';
+import Posts from './pages/Posts.jsx';
 import AnnouncementDetail from './pages/AnnouncementDetail.jsx';
 import About from './pages/About.jsx';
 import Contact from './pages/Contact.jsx';
@@ -75,7 +75,9 @@ export default function App() {
           <Route path="/search" element={<Search />} />
           <Route path="/title/:id" element={<TitleDetails />} />
           <Route path="/collections/:slug" element={<CollectionDetail />} />
-          <Route path="/announcements" element={<Announcements />} />
+          <Route path="/posts" element={<Posts />} />
+          <Route path="/announcements" element={<Posts />} />
+          <Route path="/newsletters/:slug" element={<AnnouncementDetail />} />
           <Route path="/announcements/:slug" element={<AnnouncementDetail />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />

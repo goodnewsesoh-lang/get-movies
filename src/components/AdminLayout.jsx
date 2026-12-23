@@ -9,7 +9,7 @@ const links = [
   { to: '/admin/titles/new', label: 'Add Title' },
   { to: '/admin/collections', label: 'Collections' },
   { to: '/admin/home-order', label: 'Homepage Order' },
-  { to: '/admin/announcements', label: 'Announcements' },
+  { to: '/admin/announcements', label: 'Posts' },
   { to: '/admin/recommendations', label: 'Recommendations' },
   { to: '/admin/analytics', label: 'Analytics' },
   { to: '/admin/messages', label: 'Messages' },

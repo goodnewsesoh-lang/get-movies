@@ -81,8 +81,8 @@ export default function AnnouncementForm() {
     try {
       let payload = form;
       if (form.kind === 'newsletter') {
-        const blocks = form.blocks.filter((b) => b.image || b.caption.trim());
-        const cover = blocks.find((b) => b.image)?.image;
+        const blocks = form.blocks.filter((b) => (b.type === 'heading' ? b.text.trim() : b.image || b.caption.trim()));
+        const cover = blocks.find((b) => b.type !== 'heading' && b.image)?.image;
         payload = { ...form, blocks, images: cover ? [cover] : [], content: '' };
       } else {
         payload = { ...form, blocks: [] };
@@ -157,7 +157,7 @@ export default function AnnouncementForm() {
         </div>
 
         <div>
-          <label className="block text-sm text-mute mb-1">Short preview (shown on homepage/list)</label>
+          <label className="block text-sm text-mute mb-1">Short preview (shown on the homepage and Posts list, and as the intro under the banner in newsletters)</label>
           <textarea
             rows={2}
             value={form.excerpt || ''}
@@ -170,7 +170,7 @@ export default function AnnouncementForm() {
           <div>
             <label className="block text-sm text-mute mb-2">Newsletter content</label>
             <NewsletterBlocks blocks={form.blocks} onChange={(blocks) => setForm((f) => ({ ...f, blocks }))} />
-            <p className="text-xs text-mute mt-2">The first picture is used as the cover on the homepage and the Posts page.</p>
+            <p className="text-xs text-mute mt-2">The first picture is the wide banner at the top and the cover on the homepage and Posts page. The short preview above is shown as the intro under the banner.</p>
           </div>
         ) : (
           <>

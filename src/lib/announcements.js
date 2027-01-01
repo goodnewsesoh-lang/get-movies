@@ -77,3 +77,16 @@ export async function fetchMoviesByIds(ids) {
   if (error) throw error;
   return data ?? [];
 }
+
+// Newest other posts (announcements and newsletters together) for "Related articles"
+export async function fetchRelatedPosts(currentId, limit = 3) {
+  const { data, error } = await supabase
+    .from('announcements')
+    .select('id, title, slug, excerpt, images, kind, created_at')
+    .eq('published', true)
+    .neq('id', currentId)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data ?? [];
+}

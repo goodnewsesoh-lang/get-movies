@@ -1,8 +1,50 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { uploadImage, fetchAllTitlesForAdmin } from '../lib/titles.js';
 
-export function newBlock() {
-  return { id: crypto.randomUUID(), image: '', caption: '', movie_id: null, movie_title: '' };
+export function newBlock(size = 'poster') {
+  return { id: crypto.randomUUID(), type: 'picture', size, image: '', caption: '', movie_id: null, movie_title: '' };
+}
+
+export function newHeading() {
+  return { id: crypto.randomUUID(), type: 'heading', text: '' };
+}
+
+// Text box with a Bold button: select some words, tap B, and they get **stars** around them.
+function CaptionBox({ value, onChange }) {
+  const ref = useRef(null);
+
+  const makeBold = () => {
+    const el = ref.current;
+    if (!el) return;
+    const { selectionStart: start, selectionEnd: end } = el;
+    if (start === end) return;
+    const selected = value.slice(start, end);
+    onChange(`${value.slice(0, start)}**${selected}**${value.slice(end)}`);
+  };
+
+  return (
+    <div>
+      <div className="flex items-center gap-2 mb-1">
+        <button
+          type="button"
+          onClick={makeBold}
+          aria-label="Make selected text bold"
+          className="w-8 h-7 rounded bg-panel2 border border-line text-bone text-sm font-bold"
+        >
+          B
+        </button>
+        <span className="text-[11px] text-mute">Select words, then tap B. Web links become tappable.</span>
+      </div>
+      <textarea
+        ref={ref}
+        rows={5}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Write the text for this block. Example: **Release Date:** August 5, 2026"
+        className="w-full bg-ink border border-line rounded-lg px-3 py-2 text-bone text-sm"
+      />
+    </div>
+  );
 }
 
 function MovieLinkPicker({ block, onChange }) {
@@ -97,7 +139,9 @@ export default function NewsletterBlocks({ blocks, onChange }) {
       {blocks.map((b, index) => (
         <div key={b.id} className="bg-panel border border-line rounded-xl p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-bone">Block {index + 1}{index === 0 && b.image ? ' (cover picture)' : ''}</p>
+            <p className="text-sm text-bone">
+              {b.type === 'heading' ? 'Section heading' : `Picture and text${index === 0 && b.image ? ' (banner and cover)' : ''}`}
+            </p>
             <div className="flex items-center gap-1">
               <button
                 type="button"
@@ -123,6 +167,15 @@ export default function NewsletterBlocks({ blocks, onChange }) {
             </div>
           </div>
 
+          {b.type === 'heading' ? (
+            <input
+              value={b.text}
+              onChange={(e) => update(b.id, { text: e.target.value })}
+              placeholder="Heading, for example: AUGUST 5 - AUGUST 7"
+              className="w-full bg-ink border border-line rounded-lg px-3 py-2 text-bone text-sm"
+            />
+          ) : (
+            <>
           {b.image && <img src={b.image} alt="" className="w-full max-h-64 object-cover rounded-lg border border-line" />}
 
           <div className="flex flex-wrap items-center gap-3">
@@ -141,25 +194,44 @@ export default function NewsletterBlocks({ blocks, onChange }) {
             className="w-full bg-ink border border-line rounded-lg px-3 py-2 text-bone text-xs"
           />
 
-          <textarea
-            rows={4}
-            value={b.caption}
-            onChange={(e) => update(b.id, { caption: e.target.value })}
-            placeholder="Write the caption or text for this block…"
-            className="w-full bg-ink border border-line rounded-lg px-3 py-2 text-bone text-sm"
-          />
+          {b.image && (
+            <label className="flex items-center gap-2 text-xs text-mute">
+              Picture size
+              <select
+                value={b.size ?? 'wide'}
+                onChange={(e) => update(b.id, { size: e.target.value })}
+                className="bg-ink border border-line rounded-lg px-2 py-1 text-bone text-xs"
+              >
+                <option value="wide">Wide (full width)</option>
+                <option value="poster">Poster (centered, smaller)</option>
+              </select>
+            </label>
+          )}
+
+          <CaptionBox value={b.caption} onChange={(caption) => update(b.id, { caption })} />
 
           <MovieLinkPicker block={b} onChange={(patch) => update(b.id, patch)} />
+            </>
+          )}
         </div>
       ))}
 
-      <button
-        type="button"
-        onClick={() => onChange([...blocks, newBlock()])}
-        className="w-full border border-dashed border-line hover:border-violet text-violet-bright rounded-xl py-3 text-sm"
-      >
-        + Add a picture and caption block
-      </button>
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => onChange([...blocks, newBlock(blocks.length === 0 ? 'wide' : 'poster')])}
+          className="border border-dashed border-line hover:border-violet text-violet-bright rounded-xl py-3 text-sm"
+        >
+          + Picture and text
+        </button>
+        <button
+          type="button"
+          onClick={() => onChange([...blocks, newHeading()])}
+          className="border border-dashed border-line hover:border-violet text-violet-bright rounded-xl py-3 text-sm"
+        >
+          + Section heading
+        </button>
+      </div>
     </div>
   );
 }
